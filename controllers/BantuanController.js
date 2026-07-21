@@ -43,35 +43,31 @@ const getSkorTanggungan = (jml) => {
 // Kriteria 4: Penyakit (Makin parah makin prioritas)
 const getSkorPenyakit = (penyakit) => {
   const p = penyakit.toLowerCase();
-  if (
-    p.includes("disabilitas") ||
-    (p.includes("kronis") && p.includes("disabilitas"))
-  )
-    return 5;
-  if (p.includes("kronis")) return 4;
-  if (p.includes("menahun")) return 3;
-  if (p.includes("sering") || p.includes("ringan")) return 2;
-  return 1; // Sehat
+  if (p.includes("disabilitas")) return 5; // "Penyakit kronis + disabilitas"
+  if (p.includes("kronis")) return 4; // "Penyakit kronis"
+  if (p.includes("menahun")) return 3; // "Penyakit menahun ringan"
+  if (p.includes("sakit ringan")) return 2; // "Sering sakit ringan"
+  return 1; // "Sehat"
 };
 
-// Kriteria 5: Kondisi Rumah (Makin rusak makin prioritas)
+// 2. Parser Kondisi Rumah
 const getSkorRumah = (rumah) => {
   const r = rumah.toLowerCase();
-  if (r.includes("tidak layak")) return 5;
-  if (r.includes("semi") && r.includes("rusak")) return 4;
-  if (r.includes("semi")) return 3;
-  if (r.includes("sederhana")) return 2;
-  return 1; // Layak / Mewah
+  if (r.includes("tidak layak")) return 5; // "Tidak layak huni"
+  if (r.includes("semi permanen rusak")) return 4; // "Semi permanen rusak"
+  if (r.includes("semi permanen")) return 3; // "Semi permanen"
+  if (r.includes("sederhana")) return 2; // "Permanen sederhana"
+  return 1; // "Permanen layak"
 };
 
-// Kriteria 6: Aset (Makin sedikit aset makin prioritas -> Skor Tinggi)
+// 3. Parser Aset
 const getSkorAset = (aset) => {
   const a = aset.toLowerCase();
-  if (a.includes("tidak punya")) return 5;
-  if (a.includes("kecil") || a.includes("tua")) return 4;
-  if (a.includes("motor layak") && !a.includes("perhiasan")) return 3;
-  if (a.includes("perhiasan")) return 2;
-  return 1; // Mobil / Tanah / Aset Besar
+  if (a.includes("tidak punya")) return 5; // "Tidak punya aset"
+  if (a.includes("kecil") || a.includes("tua")) return 4; // "Punya 1 aset kecil (motor tua)"
+  if (a.includes("motor layak")) return 3; // "Motor layak"
+  if (a.includes("perhiasan")) return 2; // "Motor + perhiasan"
+  return 1; // "Mobil / tanah / aset besar"
 };
 
 // --- 3. Main Logic SAW ---

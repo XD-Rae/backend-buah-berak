@@ -56,7 +56,6 @@ app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/events", require("./routes/eventRoutes"));
 app.use("/api/reports", require("./routes/reportRoutes"));
 
-
 // Base route
 app.get("/", (req, res) => {
   res.json({message: "Welcome to Faculty Management API"});

@@ -31,7 +31,6 @@ const AparaturSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    // NIK disimpan di field 'nidn' sesuai data
     nidn: {
       type: String,
       required: true,
@@ -72,7 +71,7 @@ const AparaturSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Export model sebagai "Aparatur"
