@@ -20,7 +20,12 @@ seedRoles();
 const app = express();
 
 // Middleware
-const allowedOrigins = ["http://localhost:5174", "http://localhost:5173"];
+const allowedOrigins = [
+  "http://localhost:5174",
+  "http://localhost:5173",
+  "https://dashboard-desa-buah-berak.vercel.app",
+  "https://desa-buah-berak.vercel.app",
+];
 // const allowedOrigins = [
 //   "https://dashboard-desa-buah-berak.vercel.app",
 //   "https://desa-buah-berak.vercel.app",
