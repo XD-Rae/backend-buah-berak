@@ -3,7 +3,7 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const path = require("path");
 const connectDB = require("./config/db");
-// const generateData = require("./utils/generatePenduduk");
+const generateData = require("./utils/generatePenduduk");
 const seedRoles = require("./utils/roleSeeder");
 
 // Load env vars
@@ -15,7 +15,7 @@ connectDB();
 // Seeder Role
 seedRoles();
 
-// generateData();
+generateData();
 // Initialize express
 const app = express();
 

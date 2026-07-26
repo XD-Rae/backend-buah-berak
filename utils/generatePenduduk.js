@@ -8,7 +8,7 @@ const listDusunId = [
   "ad90b09c-7c0c-49d0-b628-a3fef4a7d979", // tes2
 ];
 
-// Data Dummy Helper untuk Nama (Diperluas agar 600 data tidak gampang duplikat)
+// Data Dummy Helper untuk Nama
 const firstNames = [
   // Lampung
   "Ali",
@@ -141,11 +141,26 @@ const getRandomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const getRandomNumber = (min, max) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
 
+// Fungsi Random Gaji Terdistribusi Normal (Mean ~1.1 Juta)
 const getRandomGaji = () => {
-  // Gaji antara 500rb sampai 10jt, kelipatan 50rb
   const min = 500000;
-  const max = 10000000;
-  return Math.floor(Math.random() * ((max - min) / 50000)) * 50000 + min;
+  const max = 3500000;
+  const targetMean = 1100000; // Rata-rata target
+  const stdDev = 400000; // Sebaran data sekitar mean
+
+  let gaji;
+
+  do {
+    // Transformasi Box-Muller untuk membentuk kurva lonceng (Normal Distribution)
+    const u1 = Math.random();
+    const u2 = Math.random();
+    const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+
+    gaji = targetMean + z0 * stdDev;
+  } while (gaji < min || gaji > max); // Ulangi jika nilai keluar dari batas min/max
+
+  // Bulatkan ke kelipatan Rp 50.000
+  return Math.round(gaji / 50000) * 50000;
 };
 
 const generateRandomName = () => {
@@ -160,7 +175,7 @@ const generateRandomName = () => {
 const generateData = async () => {
   try {
     const pendudukData = [];
-    const TOTAL_DATA = 600; // Disesuaikan menjadi 600 data
+    const TOTAL_DATA = 601;
 
     for (let i = 0; i < TOTAL_DATA; i++) {
       pendudukData.push({
@@ -168,7 +183,7 @@ const generateData = async () => {
         dusun: getRandomElement(listDusunId),
         gaji_pokok: getRandomGaji(),
         usia: getRandomNumber(18, 75), // Rentang usia produktif - lansia
-        tanggungan: getRandomNumber(0, 6),
+        tanggungan: getRandomNumber(0, 4),
         penyakit: getRandomElement(listPenyakit),
         kondisi_rumah: getRandomElement(listRumah),
         aset: getRandomElement(listAset),

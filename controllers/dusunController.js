@@ -77,21 +77,60 @@ exports.getDusuns = async (req, res, next) => {
 ========================= */
 exports.getDusun = async (req, res, next) => {
   try {
-    const dusun = await Dusun.findOne(
-      {idDusun: req.params.id},
+    const dusunList = await Dusun.aggregate([
+      // 1. Filter hanya untuk 1 dusun berdasarkan idDusun dari params
       {
-        _id: 0,
-        idDusun: 1,
-        nama_dusun: 1,
-        kepala_dusun: 1,
-        jumlah_rt: 1,
-        keterangan: 1,
-        createdAt: 1,
-        updatedAt: 1,
+        $match: {
+          idDusun: req.params.id,
+        },
       },
-    );
 
-    if (!dusun) {
+      // 2. Join dengan collection users
+      {
+        $lookup: {
+          from: "users",
+          localField: "kepala_dusun",
+          foreignField: "IDUSER",
+          as: "data_kepala_dusun",
+        },
+      },
+
+      // 3. Unwind agar data user berbentuk object, bukan array
+      {
+        $unwind: {
+          path: "$data_kepala_dusun",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+
+      // 4. Project field yang ingin ditampilkan
+      {
+        $project: {
+          _id: 0,
+          idDusun: 1,
+          nama_dusun: 1,
+          jumlah_rt: 1,
+          keterangan: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          kepala_dusun: {
+            $ifNull: [
+              {
+                _id: "$data_kepala_dusun._id",
+                IDUSER: "$data_kepala_dusun.IDUSER",
+                NAMA: "$data_kepala_dusun.NAMA",
+                EMAIL: "$data_kepala_dusun.EMAIL",
+                ROLE: "$data_kepala_dusun.ROLE",
+              },
+              "$kepala_dusun", // Fallback jika user tidak ditemukan
+            ],
+          },
+        },
+      },
+    ]);
+
+    // Jika array kosong, berarti data Dusun tidak ditemukan
+    if (!dusunList || dusunList.length === 0) {
       return res.status(404).json({
         success: false,
         error: "Data Dusun tidak ditemukan",
@@ -100,7 +139,7 @@ exports.getDusun = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      data: dusun,
+      data: dusunList[0], // Ambil elemen pertama karena hasil aggregate berupa array
     });
   } catch (error) {
     next(error);
